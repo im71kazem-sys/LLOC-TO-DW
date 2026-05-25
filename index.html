@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة التصنيف المكتباتي المتقدمة | المركز الثقافي</title>
+   
+    <!-- استدعاء خط Amiri الفاخر من Google Fonts -->
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+
+    <!-- استدعاء مكتبة SheetJS الآمنة للتصدير بصيغة إكسل -->
+    <script src="https://cloudflare.com"></script>
+
+    <style>
+        :root {
+            --primary-color: #0f172a;
+            --secondary-color: #1e293b;
+            --accent-color: #b45309;
+            --light-bg: #f8fafc;
+            --text-color: #1e293b;
+            --white: #ffffff;
+            --success-color: #16a34a;
+            --danger-color: #dc2626;
+            --edit-color: #2563eb;
+            --excel-color: #107c41;
+            --sub-color: #6d28d9;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Amiri', serif;
+        }
+
+        body {
+            background-color: var(--light-bg);
+            color: var(--text-color);
+            line-height: 1.6;
+            font-size: 19px;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: var(--white);
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 4px solid var(--accent-color);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+
+        .logo h1 { font-size: 28px; font-weight: 700; }
+        .logo span { color: var(--accent-color); }
+
+        .hero {
+            background: linear-gradient(rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.85)), url('https://unsplash.com') no-repeat center center/cover;
+            color: var(--white);
+            padding: 60px 50px;
+            text-align: center;
+        }
+
+        .hero h2 { font-size: 38px; margin-bottom: 15px; font-weight: 700; }
+        .hero p { font-size: 21px; max-width: 800px; margin: 0 auto; opacity: 0.9; }
+
+        .container { max-width: 1200px; margin: 40px auto; padding: 0 20px; }
+
+        /* لوحة التحكم والإدارة الديناميكية */
+        .admin-panel {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+            border: 2px solid var(--primary-color);
+            border-right: 6px solid var(--primary-color);
+        }
+
+        .admin-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 5px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-group { display: flex; flex-direction: column; }
+        .form-group label { font-weight: 700; margin-bottom: 5px; font-size: 17px; }
+        .form-control { padding: 8px 12px; font-size: 17px; border: 2px solid #cbd5e1; border-radius: 6px; outline: none; }
+        .form-control:focus { border-color: var(--primary-color); }
+
+        .btn { padding: 8px 20px; font-size: 18px; font-weight: 700; border: none; border-radius: 6px; cursor: pointer; transition: all 0.2s ease; }
+        .btn-submit { background-color: var(--success-color); color: var(--white); }
+        .btn-excel { background-color: var(--excel-color); color: var(--white); margin-top: 15px; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-excel:hover { background-color: #0d6334; }
+
+        /* أزرار العمليات داخل الجدول */
+        .btn-action-view { background-color: var(--sub-color); color: var(--white); padding: 5px 10px; font-size: 15px; border-radius: 4px; margin-left: 5px; border:none; cursor:pointer;}
+        .btn-action-edit { background-color: var(--edit-color); color: var(--white); padding: 5px 10px; font-size: 15px; border-radius: 4px; margin-left: 5px; border:none; cursor:pointer;}
+        .btn-action-delete { background-color: var(--danger-color); color: var(--white); padding: 5px 10px; font-size: 15px; border-radius: 4px; border:none; cursor:pointer;}
+
+        .search-container {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+            border-right: 5px solid var(--accent-color);
+        }
+
+        .search-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+        .search-box { padding: 12px 15px; font-size: 18px; border: 2px solid #cbd5e1; border-radius: 6px; outline: none; width: 100%; }
+        .search-box:focus { border-color: var(--accent-color); }
+
+        .section-title { text-align: center; font-size: 32px; color: var(--primary-color); margin-bottom: 10px; font-weight: 700; }
+
+        .table-responsive { overflow-x: auto; background: var(--white); border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); margin-bottom: 50px; }
+        table { width: 100%; border-collapse: collapse; text-align: right; }
+        th, td { padding: 12px 20px; border-bottom: 1px solid #e2e8f0; }
+        th { background-color: var(--primary-color); color: var(--white); font-weight: 700; font-size: 20px; }
+        td { font-size: 19px; }
+        tr:nth-child(even) { background-color: #f8fafc; }
+
+        .badge-lc { background-color: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 4px; font-weight: 700; }
+        .badge-ddc { background-color: #e0f2fe; color: #0369a1; padding: 2px 8px; border-radius: 4px; font-weight: 700; }
+        #noResults { display: none; text-align: center; padding: 30px; font-size: 22px; color: #ef4444; font-weight: 700; background: var(--white); border-radius: 8px; }
+
+        /* تصميم النافذة المنبثقة الذكية المعدلة للتحرير المباشر */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0; top: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(15, 23, 42, 0.6);
+            align-items: center; justify-content: center;
+        }
+
+        .modal-content {
+            background-color: var(--white);
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%; max-width: 650px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+            border-top: 6px solid var(--sub-color);
+            position: relative;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-header {
+            font-size: 24px; font-weight: 700; color: var(--primary-color);
+            margin-bottom: 15px; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px;
+        }
+
+        .modal-body { margin-bottom: 20px; }
+        .modal-textarea { width: 100%; padding: 12px; font-size: 18px; border: 2px solid #cbd5e1; border-radius: 6px; outline: none; resize: vertical; line-height: 1.6; }
+        .modal-textarea:focus { border-color: var(--sub-color); }
+       
+        .modal-footer { display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid #e2e8f0; padding-top: 15px; }
+        .btn-modal-save { background-color: var(--success-color); color: var(--white); padding: 6px 15px; font-size: 16px; border-radius: 6px; border: none; cursor: pointer; font-weight: 700;}
+        .btn-modal-close { background-color: #64748b; color: var(--white); padding: 6px 15px; font-size: 16px; border-radius: 6px; border: none; cursor: pointer; font-weight: 700;}
+
+        .close-modal {
+            position: absolute; top: 15px; left: 20px;
+            font-size: 28px; font-weight: bold; color: #94a3b8; cursor: pointer;
+        }
+        .close-modal:hover { color: var(--danger-color); }
+
+        footer { background-color: var(--primary-color); color: var(--white); text-align: center; padding: 25px 20px; margin-top: 60px; border-top: 4px solid var(--accent-color); }
+        footer p { font-size: 18px; opacity: 0.9; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <h1>المركز <span>الثقافي الرقمي</span> للبحوث</h1>
+        </div>
+    </header>
+
+    <section class="hero">
+        <h2>منظومة الربط والتحرير المباشر للتفريعات الداخلية لنظم الفهرسة</h2>
+        <p>مكتبة بحثية متطورة تدعم تعديل وإضافة التشعبات الجانبية للرموز من داخل النوافذ المنبثقة مباشرة مع الحفظ التلقائي.</p>
+    </section>
+
+    <div class="container">
+       
+        <!-- لوحة التحكم الإدارية -->
+        <div class="admin-panel">
+            <div class="admin-title" id="formTitle">📝 إضافة سجل موضوعي أو جغرافي مع تفريعاته</div>
+            <input type="hidden" id="editRowId" value="">
+           
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>الموضوع / الدولة / الإقليم:</label>
+                    <input type="text" id="inputCountry" class="form-control" placeholder="مثال: الأدب العربي">
+                </div>
+                <div class="form-group">
+                    <label>تصنيف مكتبة الكونجرس (LCC):</label>
+                    <input type="text" id="inputLcc" class="form-control" placeholder="مثال: PJ7501">
+                </div>
+                <div class="form-group">
+                    <label>تصنيف ديوي العشري (DDC):</label>
+                    <input type="text" id="inputDdc" class="form-control" placeholder="مثال: 810">
+                </div>
+                <div class="form-group">
+                    <label>التحليل والدلالة الهيكلية العادية:</label>
+                    <input type="text" id="inputAnalysis" class="form-control" placeholder="شرح مبسط يظهر بالجدول...">
+                </div>
+            </div>
+            <div class="form-group" style="margin-top: 15px; margin-bottom: 15px;">
+                <label>التفريعات الداخلية الدقيقة (اكتب كل كود في سطر):</label>
+                <textarea id="inputSubdivisions" class="form-control" rows="3" placeholder="مثال:&#10;PJ7510: الشعر الجاهلي&#10;PJ7540: النثر الأموي"></textarea>
+            </div>
+            <button type="button" id="btnSave" class="btn btn-submit" onclick="saveRecord()">إدراج بالجدول مع التفريعات</button>
+        </div>
+
+        <!-- أدوات التصفية والبحث الموحد الحر -->
+        <div class="search-container">
+            <div class="search-title">🔍 محرك الفهرسة والبحث الموحد الحر</div>
+            <div class="search-grid">
+                <input type="text" id="globalSearch" class="search-box" placeholder="اكتب هنا للبحث الحر فوراً (مثال: تاريخ، سلام، الكويت، مصر، 953، PJ)..." oninput="filterTable()">
+            </div>
+        </div>
+
+        <!-- أزرار العمليات الإضافية -->
+        <div style="display: flex; justify-content: flex-end; margin-bottom: 15px;">
+            <button class="btn btn-excel" onclick="exportToExcel()">📊 تصدير الجدول الحالي إلى ملف Excel</button>
+        </div>
+
+        <!-- جدول البيانات المتكامل -->
+        <h2 class="section-title">الجدول التوافقي الشامل للموضوعات والتفريعات</h2>
+       
+        <div class="table-responsive">
+            <table id="classificationTable">
+                <thead>
+                    <tr>
+                        <th>الموضوع / القسم الجغرافي</th>
+                        <th>تصنيف مكتبة الكونجرس (LCC)</th>
+                        <th>تصنيف ديوي العشري (DDC)</th>
+                        <th>التحليل المعياري العام</th>
+                        <th>العمليات الإدارية والفهرسية</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- يتم توليده برمجياً بأمان كامل -->
+                </tbody>
+            </table>
+            <div id="noResults">عذراً، لم يتم العثور على أي نتائج مطابقة للبحث الحالي.</div>
+        </div>
+    </div>
+
+    <!-- 📌 هيكل النافذة المنبثقة المحدثة بقابلية التحرير المباشر -->
+    <div id="subdivisionModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <div class="modal-header" id="modalTitle">تفريعات التصنيف الدقيقة</div>
+           
+            <div class="modal-body">
+                <!-- حقل مخفي لتخزين معرف السجل الجاري تعديله من داخل المنبثقة -->
+                <input type="hidden" id="modalRecordId" value="">
+                <label style="font-weight: 700; display: block; margin-bottom: 8px; color: var(--secondary-color);">يمكنك إضافة أو تعديل التفريعات الجانبية مباشرة أدناه:</label>
+                <textarea id="modalSubdivisionsTextarea" class="modal-textarea" rows="8" placeholder="اكتب التفريعات هنا..."></textarea>
+            </div>
+           
+            <div class="modal-footer">
+                <button type="button" class="btn-modal-save" onclick="saveModalChanges()">💾 حفظ التغييرات الحالية</button>
+                <button type="button" class="btn-modal-close" onclick="closeModal()">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 جميع الحقوق محفوظة لـ <strong>عماد كاظم السعدي</strong> | المركز الثقافي الرقمي للبحوث</p>
+    </footer>
+
+    <script>
+        // مصفوفة البيانات التأسيسية للموقع
+        const defaultData = [
+            {
+                id: "1", country: "دولة الكويت", lcc: "DS247.K8", ddc: "953.67",
+                analysis: "تاريخ وجغرافية دولة الخليج العربي المستقلة وعلاقاتها الخارجية وعقد معاهدات سلام بالمنطقة",
+                subdivisions: "DS247.K81: تاريخ كاظمة القديم وحضارات الساحل\nDS247.K83: فترات التأسيس والعهود السياسية الأولى\nDS247.K86: تاريخ الكويت الحديث والمعاصر وحرب التحرير المجيدة"
+            },
+            {
+                id: "2", country: "الأدب العربي (شعر ونثر ونقد)", lcc: "PJ7501 - PJ8517", ddc: "810 - 819",
+                analysis: "تفريعات الأدب، الشعر، النثر، والبحوث النقدية والتاريخية عبر العصور وازدهار دراسات سلامة اللغة",
+                subdivisions: "PJ7510 - PJ7525: تاريخ ونقد الشعر العربي في العصر الجاهلي\nPJ7541: النثر والخطابة الأدبية الفصيحة في العهد العباسي\nPJ7631: الموشحات الأندلسية والآداب المغاربية القديمة\nPJ8210: الرواية والقصة العربية المعاصرة والمسرح الحديث"
+            },
+            {
+                id: "3", country: "الديانات (عام والأديان المقارنة)", lcc: "BL - BX", ddc: "200",
+                analysis: "قسم الدين الرئيسي الفلسفي ودراسات تاريخية حول فكرة سلام ومبادئ العبادات العادلة بين الشعوب",
+                subdivisions: "BL80: تاريخ العبادات القديمة\nBP161: خصائص التشريع وسيكولوجية السلام في الأديان والمعتقدات"
+            },
+            {
+                id: "4", country: "الدين الإسلامي وعلومه", lcc: "BP1 - BP253", ddc: "297",
+                analysis: "العلوم والتشريعات الإسلامية والمذاهب الفقهية الأربعة ودعوات السلام ونبذ العنف والحروب الدامية",
+                subdivisions: "BP100 - BP134: القرآن الكريم، علوم التفسير وأسباب النزول الإلهي\nBP135: السنة النبوية الشريفة والمتون والأحاديث المشروحة وأصولها\nBP140 - BP150: الفقه الإسلامي وأصول الأحكام التشريعية والمذاهب المعتمدة"
+            },
+            {
+                id: "5", country: "تاريخ الولايات المتحدة الأمريكية", lcc: "E151 - E185.98", ddc: "973",
+                analysis: "التاريخ العام الفيدرالي والسياسي والاجتماعي لأمريكا الشمالية وعلاقات سلام الدولية والاتفاقيات العالمية",
+                subdivisions: "E162: فترة الاستعمار البريطاني المبكر والقرون الأولى للتأسيس\nE178: كتيبات ومجلدات التاريخ المدرسي الفيدرالي والأكاديمي الرسمي\nE185: تاريخ الحرب الأهلية وحركات الحقوق المدنية الاجتماعية المعاصرة"
+            }
+        ];
+
+        let myRecords = [];
+        const storageKey = 'cultural_center_v10_editable_popup';
+
+        window.onload = function() {
+            const stored = localStorage.getItem(storageKey);
+            if (stored) {
+                myRecords = JSON.parse(stored);
+            } else {
+                myRecords = [...defaultData];
+                localStorage.setItem(storageKey, JSON.stringify(myRecords));
+            }
+            renderTable(myRecords);
+        };
+
+        function normalizeArabic(text) {
+            if (!text) return "";
+            return text.toString().toLowerCase()
+                .replace(/[أإآا]/g, 'ا')
+                .replace(/[ييى]/g, 'ي')
+                .replace(/[ةه]/g, 'ة')
+                .replace(/[\u064B-\u0652]/g, "")
+                .trim();
+        }
+
+        function renderTable(dataArray) {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = "";
+
+            if (dataArray.length === 0) {
+                document.getElementById('noResults').style.display = "block";
+                return;
+            } else {
+                document.getElementById('noResults').style.display = "none";
+            }
+
+            dataArray.forEach(record => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><strong>${record.country}</strong></td>
+                    <td><span class="badge-lc">${record.lcc}</span></td>
+                    <td><span class="badge-ddc">${record.ddc}</span></td>
+                    <td>${record.analysis}</td>
+                    <td>
+                        <button class="btn btn-action-view" onclick="openModal('${record.id}')">👁️ عرض وتعديل التفريعات</button>
+                        <button class="btn btn-action-edit" onclick="editRow('${record.id}')">تعديل</button>
+                        <button class="btn btn-action-delete" onclick="deleteRow('${record.id}')">حذف</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function filterTable() {
+            const searchInputValue = document.getElementById('globalSearch').value;
+            const query = normalizeArabic(searchInputValue);
+           
+            const filteredRecords = myRecords.filter(record => {
+                const countryNorm = normalizeArabic(record.country);
+                const lccNorm = normalizeArabic(record.lcc);
+                const ddcNorm = normalizeArabic(record.ddc);
+                const analysisNorm = normalizeArabic(record.analysis);
+                const subdivisionsNorm = normalizeArabic(record.subdivisions);
+
+                return countryNorm.includes(query) ||
+                       lccNorm.includes(query) ||
+                       ddcNorm.includes(query) ||
+                       analysisNorm.includes(query) ||
+                       subdivisionsNorm.includes(query);
+            });
+
+            renderTable(filteredRecords);
+        }
+
+        function saveRecord() {
+            const country = document.getElementById('inputCountry').value.trim();
+            const lcc = document.getElementById('inputLcc').value.trim();
+            const ddc = document.getElementById('inputDdc').value.trim();
+            const analysis = document.getElementById('inputAnalysis').value.trim();
+            const subdivisions = document.getElementById('inputSubdivisions').value.trim();
+            const editId = document.getElementById('editRowId').value;
+
+            if(!country || !lcc || !ddc || !analysis) {
+                alert("يرجى ملء جميع الحقول الأساسية قبل الإدراج.");
+                return;
+            }
+
+            if(editId === "") {
+                const newRecord = {
+                    id: Date.now().toString(),
+                    country: country,
+                    lcc: lcc,
+                    ddc: ddc,
+                    analysis: analysis,
+                    subdivisions: subdivisions || "لا توجد تفريعات مسجلة حالياً."
+                };
+                myRecords.push(newRecord);
+            } else {
+                const index = myRecords.findIndex(r => r.id === editId);
+                if (index !== -1) {
+                    myRecords[index].country = country;
+                    myRecords[index].lcc = lcc;
+                    myRecords[index].ddc = ddc;
+                    myRecords[index].analysis = analysis;
+                    myRecords[index].subdivisions = subdivisions;
+                }
+                document.getElementById('editRowId').value = "";
+                document.getElementById('formTitle').textContent = "📝 إضافة سجل موضوعي أو جغرافي مع تفريعاته";
+                document.getElementById('btnSave').textContent = "إدراج بالجدول مع التفريعات";
+                document.getElementById('btnSave').style.backgroundColor = "var(--success-color)";
+            }
+
+            localStorage.setItem(storageKey, JSON.stringify(myRecords));
+           
+            document.getElementById('globalSearch').value = "";
+            renderTable(myRecords);
+
+            document.getElementById('inputCountry').value = "";
+            document.getElementById('inputLcc').value = "";
+            document.getElementById('inputDdc').value = "";
+            document.getElementById('inputAnalysis').value = "";
+            document.getElementById('inputSubdivisions').value = "";
+        }
+
+        // 📌 فتح النافذة المنبثقة وإسقاط التفريعات داخل الصندوق النصي القابل للتحرير
+        function openModal(id) {
+            const record = myRecords.find(r => r.id === id);
+            if (!record) return;
+
+            document.getElementById('modalRecordId').value = record.id;
+            document.getElementById('modalTitle').textContent = 📋 تعديل التفريعات المخصصة لـ: ${record.country};
+            document.getElementById('modalSubdivisionsTextarea').value = record.subdivisions || "";
+            document.getElementById('subdivisionModal').style.display = "flex";
+        }
+
+        // 📌 دالة حفظ التغييرات الجانبية المكتوبة داخل النافذة المنبثقة مباشرة
+        function saveModalChanges() {
+            const recordId = document.getElementById('modalRecordId').value;
+            const updatedSubdivisions = document.getElementById('modalSubdivisionsTextarea').value.trim();
+
+            const index = myRecords.findIndex(r => r.id === recordId);
+            if (index !== -1) {
+                myRecords[index].subdivisions = updatedSubdivisions || "لا توجد تفريعات مسجلة حالياً.";
+               
+                // حفظ التعديلات في الذاكرة المحلية وإعادة بناء الجدول فوراً
+                localStorage.setItem(storageKey, JSON.stringify(myRecords));
+                filterTable(); // إعادة الفلترة أو التحديث التلقائي
+               
+                alert("تم حفظ وتحديث التفريعات الداخلية الجانبية بنجاح!");
+                closeModal();
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('subdivisionModal').style.display = "none";
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('subdivisionModal');
+            if (event.target == modal) {
+                modal.style.display = "none";
+            }
+        }
+
+        function editRow(id) {
+            const record = myRecords.find(r => r.id === id);
+            if (!record) return;
+
+            document.getElementById('editRowId').value = record.id;
+            document.getElementById('inputCountry').value = record.country;
+            document.getElementById('inputLcc').value = record.lcc;
+            document.getElementById('inputDdc').value = record.ddc;
+            document.getElementById('inputAnalysis').value = record.analysis;
+            document.getElementById('inputSubdivisions').value = record.subdivisions;
+
+            document.getElementById('formTitle').textContent = "🔄 تعديل سجل التصنيف والمنبثقات الجارية";
+            document.getElementById('btnSave').textContent = "تحديث البيانات والتفريعات الآن";
+            document.getElementById('btnSave').style.backgroundColor = "var(--edit-color)";
+           
+            window.scrollTo({ top: document.querySelector('.admin-panel').offsetTop - 20, behavior: 'smooth' });
+        }
+
+        function deleteRow(id) {
+            if(confirm("هل تريد حذف هذا السجل بكافة تفريعاته المنبثقة نهائياً؟")) {
+                myRecords = myRecords.filter(r => r.id !== id);
+                localStorage.setItem(storageKey, JSON.stringify(myRecords));
+                filterTable();
+            }
+        }
+
+        function exportToExcel() {
+            const searchInputValue = document.getElementById('globalSearch').value;
+            const query = normalizeArabic(searchInputValue);
+           
+            const recordsToExport = myRecords.filter(record => {
+                const combined = ${record.country} ${record.lcc} ${record.ddc} ${record.analysis} ${record.subdivisions};
+                return normalizeArabic(combined).includes(query);
+            });
+
+            if (recordsToExport.length === 0) {
+                alert("لا توجد بيانات مطابقة في الجدول لتصديرها حالياً!");
+                return;
+            }
+
+            const exportRows = recordsToExport.map(record => ({
+                "الموضوع / القسم الجغرافي": record.country,
+                "تصنيف مكتبة الكونجرس (LCC)": record.lcc,
+                "تصنيف ديوي العشري (DDC)": record.ddc,
+                "التحليل المعياري العام": record.analysis,
+                "التفريعات الداخلية الدقيقة (المنبثقة)": record.subdivisions
+            }));
+
+            const worksheet = XLSX.utils.json_to_sheet(exportRows);
+            const workbook = XLSX.utils.book_new();
+            worksheet['!dir'] = "rtl";
+            XLSX.utils.book_append_sheet(workbook, worksheet, "التصانيف والموضوعات");
+            XLSX.writeFile(workbook, "تقرير_المركز_الثقافي_الموثوق.xlsx");
+        }
+    </script>
+</body>
+</html>
